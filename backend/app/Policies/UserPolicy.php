@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+use App\UserRole;
+
+class UserPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->canManageSystem();
+    }
+
+    public function view(User $user, User $model): bool
+    {
+        return $user->canManageSystem() || $user->is($model);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->role === UserRole::SUPER_ADMIN;
+    }
+
+    public function update(User $user, User $model): bool
+    {
+        return $user->role === UserRole::SUPER_ADMIN || $user->is($model);
+    }
+
+    public function delete(User $user, User $model): bool
+    {
+        return $user->role === UserRole::SUPER_ADMIN && ! $user->is($model);
+    }
+}
